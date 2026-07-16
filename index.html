@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار المعلومات العامة - معلم مساعد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241A3D;
+    --ink-2:#3A2A63;
+    --paper:#F8F6F2;
+    --gold:#C9971C;
+    --teal:#2E6E7D;
+    --plum:#7B3F61;
+    --coral:#D14B2A;
+    --line:rgba(36,26,61,0.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(201,151,28,0.12), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(123,63,97,0.20), transparent 45%),
+      var(--ink);
+    color:var(--paper);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 14px 90px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; margin-bottom:14px; text-align:center; flex-direction:column;}
+  .brand .eyebrow{ font-family:'Cairo',sans-serif; font-weight:700; letter-spacing:.5px; color:var(--gold); font-size:13px; text-transform:uppercase;}
+  .brand h1{ font-family:'Cairo',sans-serif; font-weight:900; font-size:26px; color:var(--paper);}
+  .brand p{ color:rgba(248,246,242,0.65); font-size:14px; margin-top:4px;}
+  .credit-line{ margin-top:10px; font-size:12.5px; color:rgba(248,246,242,0.55); display:flex; gap:6px; flex-wrap:wrap; justify-content:center;}
+  .credit-line b{ color:var(--gold); font-weight:700;}
+
+  .card{ width:100%; max-width:640px; background:var(--paper); color:var(--ink); border-radius:18px; box-shadow:0 20px 50px rgba(0,0,0,0.35); overflow:hidden; position:relative;}
+  .card::before{ content:""; position:absolute; inset:0 0 auto 0; height:6px; background:repeating-linear-gradient(90deg, var(--gold) 0 18px, var(--plum) 18px 36px);}
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; padding:16px 20px 10px; gap:14px;}
+  .qcount{ font-family:'Cairo',sans-serif; font-weight:700; font-size:14px; color:var(--ink-2);}
+  .timer-wrap{ display:flex; align-items:center; gap:8px;}
+  .timer-ring{ position:relative; width:44px; height:44px;}
+  .timer-ring svg{ transform:rotate(-90deg); width:44px; height:44px;}
+  .timer-ring circle{ fill:none; stroke-width:5;}
+  .timer-bg{ stroke:var(--line);}
+  .timer-fg{ stroke:var(--teal); stroke-linecap:round; transition:stroke-dashoffset 1s linear, stroke 0.3s;}
+  .timer-num{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Cairo',sans-serif; font-weight:700; font-size:13px; color:var(--ink);}
+
+  .progress-track{ height:5px; background:var(--line); margin:0 20px;}
+  .progress-fill{ height:100%; background:linear-gradient(90deg,var(--teal),var(--gold)); width:0%; transition:width .3s;}
+
+  .qbody{ padding:22px 22px 8px;}
+  .topic-tag{ display:inline-block; font-family:'Cairo',sans-serif; font-size:11.5px; font-weight:700; color:var(--teal); background:rgba(46,110,125,0.10); border:1px solid rgba(46,110,125,0.25); padding:4px 10px; border-radius:100px; margin-bottom:12px;}
+  .qtext{ font-family:'Cairo',sans-serif; font-weight:700; font-size:17.5px; line-height:1.75; color:var(--ink);}
+
+  .options{ display:flex; flex-direction:column; gap:10px; padding:16px 22px 6px;}
+  .opt{ display:flex; align-items:center; gap:12px; border:1.5px solid var(--line); border-radius:12px; padding:13px 14px; cursor:pointer; text-align:right; background:#fff; transition:all .15s; font-size:15px; color:var(--ink-2);}
+  .opt:hover{ border-color:var(--teal);}
+  .opt .bubble{ width:26px; height:26px; min-width:26px; border-radius:50%; border:2px solid var(--ink-2); display:flex; align-items:center; justify-content:center; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700; color:var(--ink-2);}
+  .opt.correct{ border-color:var(--teal); background:rgba(46,110,125,0.10);}
+  .opt.correct .bubble{ background:var(--teal); border-color:var(--teal); color:#fff;}
+  .opt.wrong{ border-color:var(--coral); background:rgba(209,75,42,0.08);}
+  .opt.wrong .bubble{ background:var(--coral); border-color:var(--coral); color:#fff;}
+  .opt.disabled{ pointer-events:none;}
+
+  .explain-btn-row{ padding:4px 22px 0; }
+  .explain-btn{
+    display:flex; align-items:center; gap:6px; width:100%; justify-content:center;
+    background:#fff; border:1.5px dashed var(--gold); color:#8a6a0f;
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:13px;
+    padding:10px; border-radius:10px; cursor:pointer; margin-top:4px;
+  }
+  .explain-btn:disabled{ opacity:.4; cursor:not-allowed; }
+  .explain-btn:hover:not(:disabled){ background:#FFF8E8; }
+
+  .explain-box{ margin:10px 22px 0; padding:14px 16px; border-radius:12px; background:rgba(201,151,28,0.12); border:1px solid rgba(201,151,28,0.35); display:none;}
+  .explain-box.show{ display:block; animation:fade .25s ease;}
+  @keyframes fade{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);} }
+  .explain-box .lbl{ font-family:'Cairo',sans-serif; font-weight:700; font-size:12.5px; color:#8a6a1f; margin-bottom:5px; display:flex; align-items:center; gap:6px;}
+  .explain-box p{ font-size:14px; line-height:1.75; color:var(--ink-2);}
+
+  .footer-actions{ display:flex; justify-content:space-between; align-items:center; padding:16px 22px 22px; gap:10px;}
+  .btn{ font-family:'Cairo',sans-serif; font-weight:700; font-size:14px; border:none; border-radius:10px; padding:12px 20px; cursor:pointer;}
+  .btn-primary{ background:var(--ink); color:var(--paper);}
+  .btn-primary:disabled{ opacity:.4; cursor:not-allowed;}
+  .score-live{ font-family:'Cairo',sans-serif; font-size:13px; color:var(--ink-2);}
+
+  .panel{ padding:34px 26px; text-align:center;}
+  .panel h2{ font-family:'Cairo',sans-serif; font-size:22px; margin-bottom:10px; color:var(--ink);}
+  .panel p{ color:var(--ink-2); line-height:1.8; font-size:14.5px; margin-bottom:20px;}
+  .stats{ display:flex; gap:12px; justify-content:center; margin:18px 0 24px; flex-wrap:wrap;}
+  .stat{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; min-width:100px;}
+  .stat b{ display:block; font-family:'Cairo',sans-serif; font-size:24px; color:var(--ink);}
+  .stat span{ font-size:12px; color:var(--ink-2);}
+  .start-btn{ background:var(--teal); color:#fff; font-family:'Cairo',sans-serif; font-weight:700; border:none; padding:15px 34px; border-radius:100px; font-size:16px; cursor:pointer; box-shadow:0 10px 24px rgba(46,110,125,0.35);}
+  .panel-credit{ margin-top:22px; padding-top:18px; border-top:1px dashed var(--line); font-size:12.5px; color:var(--ink-2); line-height:1.9;}
+  .panel-credit b{ color:var(--teal);}
+
+  .wa-float{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; background:#1EBE5A; color:#fff; font-family:'Cairo',sans-serif; font-weight:700; padding:13px 22px; border-radius:100px; text-decoration:none; font-size:14.5px; box-shadow:0 12px 26px rgba(0,0,0,0.4); z-index:50;}
+  .wa-float svg{ width:20px; height:20px; fill:#fff;}
+
+  @media (max-width:480px){ .qtext{ font-size:16px;} .brand h1{ font-size:21px;} }
+</style>
+</head>
+<body>
+
+<div class="brand">
+  <div class="eyebrow">مسابقة معلم مساعد — جميع التخصصات</div>
+  <h1>اختبار المعلومات العامة</h1>
+  <p>العلوم والجسم — التاريخ والشخصيات — المبادرات الرئاسية — المشاريع القومية والجغرافيا — المتحف المصري ومنظمات دولية — 50 سؤال · 30 ثانية لكل سؤال</p>
+  <div class="credit-line">إعداد: <b>مستر محمد سيد</b> — مقدم من صفحة <b>ببساطة</b></div>
+</div>
+
+<div class="card" id="card"></div>
+
+<a class="wa-float" id="waBtn" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-1 1.1-.2.2-.4.2-.6.1-.3-.1-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2.1 3.2 5 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3z"/><path d="M12 2C6.5 2 2 6.5 2 12c0 1.9.5 3.7 1.5 5.3L2 22l4.8-1.5C8.3 21.5 10.1 22 12 22c5.5 0 10-4.5 10-10S17.5 2 12 2zm0 18c-1.7 0-3.3-.5-4.7-1.3l-.3-.2-3.1.9.9-3-.2-.3C3.5 14.7 3 13.4 3 12c0-5 4-9 9-9s9 4 9 9-4 9-9 9z"/></svg>
+  <span>اشترك في معسكر التجهيز — واتساب</span>
+</a>
+
+<script>
+const WA_NUMBER = "201505191893";
+document.getElementById('waBtn').href = "https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent("أريد الاشتراك في معسكر التجهيز لمسابقة معلم مساعد");
+
+// ================== QUESTION BANK (50 سؤال) ==================
+const QUESTIONS = [
+// ===== العلوم والجسم والنظام البيئي =====
+{topic:"العلوم والجسم",q:"ما الغاز الموجود بكثرة في الهواء وعلى سطح الكرة الأرضية؟",options:["غاز الأكسجين","غاز النيتروجين","غاز ثاني أكسيد الكربون","غاز الهيدروجين"],correct:1,explain:"غاز النيتروجين هو الغاز الأكثر وفرة في الهواء الجوي، إذ يشكل نحو 78% من مكونات الغلاف الجوي للأرض."},
+{topic:"العلوم والجسم",q:"هل يمكن تمييز الفرق بين غازي الأكسجين وثاني أكسيد الكربون عن طريق اللون أو الرائحة؟",options:["نعم، يمكن تمييزهما بسهولة عن طريق اللون","نعم، يمكن تمييزهما عن طريق الرائحة فقط","لا، لا يمكن تمييزهما لا باللون ولا بالرائحة","نعم، الأكسجين له رائحة مميزة"],correct:2,explain:"لا يمكن تمييز الفرق بين الأكسجين وثاني أكسيد الكربون عن طريق اللون أو الرائحة، فكلاهما عديم اللون وعديم الرائحة، ولا يمكن تمييزهما إلا بطرق كيميائية أو فيزيائية أخرى."},
+{topic:"العلوم والجسم",q:"ما هو العضو المسؤول عن تخزين السكر (الجليكوجين) في جسم الإنسان؟",options:["المعدة","الكبد","الطحال","البنكرياس"],correct:1,explain:"الكبد هو العضو المسؤول عن تخزين السكر الزائد في صورة جليكوجين، ويقوم بتحويله مرة أخرى إلى جلوكوز عند حاجة الجسم للطاقة."},
+{topic:"العلوم والجسم",q:"هل السمكة لها رئتان تتنفس بهما؟",options:["نعم، لها رئتان مثل الإنسان","لا، السمكة تتنفس عبر الخياشيم وليس لها رئة","نعم، لها رئة واحدة فقط","لا، السمكة لا تتنفس إطلاقًا"],correct:1,explain:"لا؛ فالسمكة ليس لها رئتان، وإنما تتنفس عن طريق الخياشيم التي تستخلص الأكسجين الذائب في الماء."},
+{topic:"العلوم والجسم",q:"هل الأخطبوط له دعامة (هيكل عظمي) في جسمه؟",options:["نعم، له هيكل عظمي داخلي قوي","لا، لأنه من اللافقاريات (كائن رخوي)","نعم، له هيكل خارجي صلب مثل السرطان","لا يوجد معلومة مؤكدة عن ذلك"],correct:1,explain:"لا؛ فالأخطبوط ليس له دعامة أو هيكل عظمي في جسمه، لأنه من اللافقاريات وتحديدًا من الكائنات الرخوية التي تفتقر إلى هيكل عظمي داخلي أو خارجي صلب."},
+{topic:"العلوم والجسم",q:"ما هي الغدة المسؤولة عن إفراز هرمون الثيروكسين، وأين تقع في جسم الإنسان؟",options:["الغدة النخامية، وتقع في المخ","الغدة الدرقية، وتقع في الجزء الأمامي من الرقبة أسفل الحنجرة","الغدة الكظرية، وتقع أعلى الكلى","البنكرياس، ويقع خلف المعدة"],correct:1,explain:"الغدة الدرقية هي المسؤولة عن إفراز هرمون الثيروكسين، وتقع في الجزء الأمامي من الرقبة أسفل الحنجرة مباشرة."},
+{topic:"العلوم والجسم",q:"كيف تنتقل الهرمونات في جسم الإنسان لتؤدي وظيفتها؟",options:["عن طريق الجهاز العصبي مباشرة","عن طريق مجرى الدم","عن طريق الجهاز الهضمي","عن طريق الجهاز التنفسي فقط"],correct:1,explain:"تنتقل الهرمونات في جسم الإنسان عن طريق مجرى الدم من الغدد الصماء التي تفرزها إلى الأعضاء المستهدفة في الجسم."},
+{topic:"العلوم والجسم",q:"ما هي الأوكسينات، وأين توجد في النبات؟",options:["هرمونات نباتية توجد في أطراف السيقان والبراعم والجذور","إنزيمات هضمية توجد في أوراق النبات فقط","فيتامينات توجد في ثمار النبات فقط","معادن توجد في تربة زراعة النبات"],correct:0,explain:"الأوكسينات هرمونات نباتية توجد في أطراف السيقان والبراعم والجذور، وتلعب دورًا مهمًا في نمو النبات واستطالة الخلايا."},
+{topic:"العلوم والجسم",q:"هل تدور الشمس حول محورها في اتجاه عقارب الساعة أم عكسها؟",options:["في اتجاه عقارب الساعة","عكس اتجاه عقارب الساعة","لا تدور الشمس حول محورها إطلاقًا","تتغير وجهة دورانها باستمرار"],correct:1,explain:"تدور الشمس حول محورها في اتجاه عكس عقارب الساعة، وهو نفس اتجاه دوران معظم الكواكب في المجموعة الشمسية حول الشمس."},
+{topic:"العلوم والجسم",q:"ما سبب ظهور النجوم وكأنها تتحرك وتلمع (تتلألأ) عند النظر إليها من الأرض؟",options:["بسبب انكسار الضوء في طبقات الغلاف الجوي للأرض","بسبب حركة النجوم الفعلية السريعة","بسبب دوران الأرض حول الشمس فقط","بسبب الجاذبية الأرضية المرتفعة"],correct:0,explain:"يظهر تلألؤ وتحرك النجوم الظاهري بسبب انكسار ضوئها أثناء مروره خلال طبقات الغلاف الجوي المتحركة وغير المستقرة كثافتها حول الأرض."},
+{topic:"العلوم والجسم",q:"كم عدد طبقات الأرض؟",options:["طبقتان فقط","3 طبقات","4 طبقات","6 طبقات"],correct:2,explain:"تتكون الأرض من 4 طبقات رئيسية: القشرة الأرضية، والوشاح (الستار)، واللب الخارجي، واللب الداخلي."},
+{topic:"العلوم والجسم",q:"كم تعادل جاذبية القمر مقارنة بجاذبية الأرض؟",options:["تعادل نصف جاذبية الأرض","تعادل ربع جاذبية الأرض","تعادل سدس (1/6) جاذبية الأرض","تعادل جاذبية الأرض بالضبط"],correct:2,explain:"تعادل جاذبية سطح القمر تقريبًا سدس (1/6) جاذبية سطح الأرض، ولذلك يمكن للأجسام أن تقفز أعلى وأبعد على سطح القمر مقارنة بالأرض."},
+
+// ===== التاريخ والشخصيات التاريخية =====
+{topic:"التاريخ والشخصيات",q:"من هو زعيم الأمة العربية وأول رئيس لحزب الوفد؟",options:["مصطفى كامل","محمد فريد","سعد زغلول","أحمد عرابي"],correct:2,explain:"سعد زغلول هو زعيم الأمة العربية وأول رئيس لحزب الوفد، وقاد ثورة 1919 المصرية الشهيرة."},
+{topic:"التاريخ والشخصيات",q:"من الذي تولى رئاسة الحزب الوطني بعد وفاة مصطفى كامل؟",options:["سعد زغلول","محمد فريد","أحمد عرابي","جمال الدين الأفغاني"],correct:1,explain:"محمد فريد هو الذي تولى رئاسة الحزب الوطني بعد وفاة مصطفى كامل، واستمر في قيادة الحركة الوطنية المصرية."},
+{topic:"التاريخ والشخصيات",q:"في عهد من من حكام مصر التحق أحمد عرابي بالجيش؟",options:["في عهد محمد علي باشا","في عهد سعيد باشا","في عهد الخديوي إسماعيل","في عهد الخديوي توفيق"],correct:1,explain:"التحق أحمد عرابي بالجيش المصري في عهد سعيد باشا."},
+{topic:"التاريخ والشخصيات",q:"ما هي المعركة التي انهزم فيها الإنجليز عام 1882 قبل دخولهم القاهرة؟",options:["معركة التل الكبير","معركة كفر الدوار","معركة عين شمس","معركة رشيد"],correct:1,explain:"معركة كفر الدوار هي المعركة التي انهزم فيها الإنجليز عام 1882 في مرحلة مبكرة، قبل أن يتمكنوا لاحقًا من دخول القاهرة."},
+{topic:"التاريخ والشخصيات",q:"متى تم إلغاء الملكية وإعلان الجمهورية في مصر، ومن كان أول رئيس لها؟",options:["عام 1952، وتولى جمال عبد الناصر الرئاسة","عام 1953، وتولى محمد نجيب الرئاسة","عام 1954، وتولى أنور السادات الرئاسة","عام 1956، وتولى جمال عبد الناصر الرئاسة"],correct:1,explain:"تم إلغاء الملكية وإعلان الجمهورية في مصر عام 1953، وتولى اللواء محمد نجيب رئاسة الجمهورية كأول رئيس لها."},
+{topic:"التاريخ والشخصيات",q:"متى تولى الرئيس الراحل محمد حسني مبارك رئاسة مصر؟",options:["عام 1979","عام 1981 (بعد اغتيال السادات)","عام 1983","عام 1985"],correct:1,explain:"تولى الرئيس محمد حسني مبارك رئاسة مصر عام 1981، وذلك بعد اغتيال الرئيس أنور السادات."},
+{topic:"التاريخ والشخصيات",q:"من الذي تولى رئاسة جمهورية مصر العربية مؤقتًا بعد اغتيال الرئيس السادات عام 1981؟",options:["حسني مبارك مباشرة دون فترة انتقالية","صوفي أبو طالب","كمال حسن علي","فؤاد محيي الدين"],correct:1,explain:"تولى صوفي أبو طالب، رئيس مجلس الشعب آنذاك، رئاسة الجمهورية مؤقتًا بعد اغتيال الرئيس أنور السادات عام 1981، قبل أن يتولى حسني مبارك الرئاسة رسميًا."},
+{topic:"التاريخ والشخصيات",q:"من هو المقاتل الذي قام بقتل القائد الفرنسي كليبر أثناء الحملة الفرنسية على مصر؟",options:["سليمان الحلبي","عمر مكرم","أحمد عرابي","الشيخ السادات"],correct:0,explain:"سليمان الحلبي هو المقاتل الذي قام باغتيال القائد الفرنسي كليبر أثناء الحملة الفرنسية على مصر."},
+{topic:"التاريخ والشخصيات",q:"من هو المفكر والداعية الإسلامي الشهير الذي يُذكر في التاريخ لدوره التنويري؟",options:["محمد عبده وحده","جمال الدين الأفغاني","رفاعة الطهطاوي وحده","الشيخ محمد متولي الشعراوي"],correct:1,explain:"جمال الدين الأفغاني هو المفكر والداعية الإسلامي الشهير الذي يُذكر في التاريخ لدوره التنويري وتأثيره الفكري في العالم الإسلامي."},
+{topic:"التاريخ والشخصيات",q:"هل الملكة شجرة الدر هي آخر ملكة في عهد البطالمة؟",options:["نعم، هي آخر ملكات البطالمة","لا، هي من العصر المملوكي/الأيوبي وليست من البطالمة","نعم، وحكمت بعد كليوباترا مباشرة","لا يوجد معلومات تاريخية عنها"],correct:1,explain:"هذه المعلومة خاطئة؛ فشجرة الدر تنتمي إلى العصر المملوكي/الأيوبي، وليست من ملكات العصر البطلمي الذي تُعد كليوباترا آخر ملكاته."},
+
+// ===== المبادرات الرئاسية والاجتماعية =====
+{topic:"المبادرات الرئاسية",q:"ما الهدف الرئيسي من المبادرة الرئاسية (حياة كريمة)، ومتى أُطلقت؟",options:["التخفيف عن كاهل المواطنين بالمجتمعات الأكثر احتياجًا في الريف والمناطق العشوائية، أُطلقت عام 2019","دعم الصناعات الثقيلة فقط، أُطلقت عام 2015","تطوير الجامعات الحكومية، أُطلقت عام 2020","تحسين شبكة الطرق فقط، أُطلقت عام 2018"],correct:0,explain:"تهدف مبادرة (حياة كريمة) للتخفيف عن كاهل المواطنين في المجتمعات الأكثر احتياجًا سواء في الريف أو المناطق العشوائية بالحضر، وأُطلقت عام 2019."},
+{topic:"المبادرات الرئاسية",q:"ما هي مبادرة (الممر الأخضر) في مصر؟",options:["استراتيجية شاملة لتحقيق التنمية المستدامة والتحول للاقتصاد الأخضر وتقليل الانبعاثات الكربونية","مبادرة لتوفير سكن اجتماعي فقط","مبادرة لمكافحة الأمية فقط","مشروع لبناء مطارات جديدة"],correct:0,explain:"مبادرة (الممر الأخضر) استراتيجية شاملة تهدف لتحقيق التنمية المستدامة، والتحول نحو الاقتصاد الأخضر، وتقليل الانبعاثات الكربونية."},
+{topic:"المبادرات الرئاسية",q:"متى أُطلقت مبادرة (100 مليون صحة)، وما هدفها الرئيسي؟",options:["عام 2018، للكشف المبكر عن فيروس سي والأمراض المزمنة وغير السارية","عام 2015، لتطعيم الأطفال ضد شلل الأطفال فقط","عام 2020، لمكافحة فيروس كورونا فقط","عام 2016، لتوفير الأدوية المجانية للمسنين فقط"],correct:0,explain:"أُطلقت مبادرة (100 مليون صحة) عام 2018، وتهدف للكشف المبكر عن فيروس سي والأمراض المزمنة وغير السارية بين المواطنين."},
+{topic:"المبادرات الرئاسية",q:"ما هي الجهة التي قامت بمبادرة (100 مليون شجرة مثمرة)، ومتى بدأت؟",options:["مبادرة رئاسية مصرية نُفذت بالتعاون مع وزارة البيئة وجهات أخرى عام 2022","مبادرة خاصة بالقطاع الخاص فقط دون مشاركة حكومية، عام 2019","مبادرة دولية تابعة للأمم المتحدة، عام 2020","مبادرة تعليمية تابعة لوزارة التربية والتعليم، عام 2021"],correct:0,explain:"مبادرة (100 مليون شجرة مثمرة) مبادرة رئاسية مصرية نُفذت بالتعاون مع وزارة البيئة وجهات أخرى، وبدأت عام 2022."},
+{topic:"المبادرات الرئاسية",q:"ما هو الهدف من مشروع ومبادرة (2 كفاية)، ومتى أُطلقت، ومن الجهة المسؤولة عنها؟",options:["الحد من الزيادة السكانية وتوعية الأسر بتنظيم النسل، أطلقتها وزارة التضامن الاجتماعي عام 2018","دعم صغار المزارعين، أطلقتها وزارة الزراعة عام 2020","تحسين جودة التعليم الفني، أطلقتها وزارة التعليم عام 2019","مكافحة البطالة بين الشباب، أطلقتها وزارة القوى العاملة عام 2021"],correct:0,explain:"مبادرة (2 كفاية) تهدف للحد من الزيادة السكانية من خلال توعية الأسر بضرورة تنظيم النسل، وأطلقتها وزارة التضامن الاجتماعي عام 2018."},
+{topic:"المبادرات الرئاسية",q:"ما هو الهدف من مبادرة (مراكب النجاة)، ومتى تم إطلاقها؟",options:["التوعية والتحذير بمخاطر ظاهرة الهجرة غير الشرعية، أُطلقت عام 2019","دعم الصيادين ماديًا فقط، أُطلقت عام 2017","تطوير الموانئ البحرية، أُطلقت عام 2020","إنقاذ السفن الغارقة فقط، أُطلقت عام 2015"],correct:0,explain:"تهدف مبادرة (مراكب النجاة) للتوعية والتحذير المجتمعي بمخاطر ظاهرة الهجرة غير الشرعية، وتم إطلاقها عام 2019."},
+{topic:"المبادرات الرئاسية",q:"ما هو رقم نجدة الطفل في مصر؟",options:["16000","16108","16123","16000 مع رمز محافظة"],correct:1,explain:"رقم نجدة الطفل في مصر هو 16108، وهو خط ساخن مخصص لتلقي بلاغات إساءة معاملة الأطفال أو تعرضهم للخطر."},
+
+// ===== المشاريع القومية والجغرافيا المصرية =====
+{topic:"المشاريع القومية والجغرافيا",q:"أين يقع مصنع الصناعات الغذائية العملاق (سايلو فودز)؟",options:["في مدينة السادات بمحافظة المنوفية","في مدينة العاشر من رمضان بالشرقية","في محافظة كفر الشيخ","في محافظة البحيرة"],correct:0,explain:"يقع مصنع (سايلو فودز) للصناعات الغذائية في مدينة السادات بمحافظة المنوفية."},
+{topic:"المشاريع القومية والجغرافيا",q:"أين يقع مجمع (بنبان) للطاقة الشمسية، وما أهميته؟",options:["يقع في أسوان، وهو أحد أكبر تجمعات محطات توليد الكهرباء من الطاقة الشمسية في أفريقيا والشرق الأوسط","يقع في الجيزة، وهو أصغر محطة طاقة شمسية في مصر","يقع في القاهرة، ويُستخدم للأغراض البحثية فقط","يقع في الإسكندرية، ويعمل بالطاقة النووية"],correct:0,explain:"يقع مجمع بنبان للطاقة الشمسية في محافظة أسوان، ويُعد أحد أكبر تجمعات محطات توليد الكهرباء بالطاقة الشمسية في أفريقيا والشرق الأوسط."},
+{topic:"المشاريع القومية والجغرافيا",q:"متى تم افتتاح قناة السويس الجديدة رسميًا، وكم يبلغ طولها؟",options:["افتتحت عام 2015 وطولها 72 كم","افتتحت عام 2015 وطولها 35 كم","افتتحت عام 2018 وطولها 50 كم","افتتحت عام 2013 وطولها 25 كم"],correct:1,explain:"افتُتحت قناة السويس الجديدة رسميًا عام 2015، ويبلغ طولها 35 كم."},
+{topic:"المشاريع القومية والجغرافيا",q:"أين تقع قرية (أبو رواش) الأثرية؟",options:["في مركز كرداسة بمحافظة الجيزة","في مركز ملوي بمحافظة المنيا","في محافظة الفيوم","في محافظة بني سويف"],correct:0,explain:"تقع قرية أبو رواش الأثرية في مركز كرداسة بمحافظة الجيزة."},
+{topic:"المشاريع القومية والجغرافيا",q:"ما هو المشروع القومي الذي يربط العين السخنة بالعاصمة الإدارية الجديدة والعلمين؟",options:["الطريق الدائري","القطار الكهربائي السريع","محور روض الفرج","كوبري تحيا مصر"],correct:1,explain:"القطار الكهربائي السريع هو المشروع القومي الذي يربط بين العين السخنة والعاصمة الإدارية الجديدة والعلمين ومرسى مطروح."},
+{topic:"المشاريع القومية والجغرافيا",q:"أين يقع (كوبري النصر العائم)، وماذا يربط؟",options:["يقع فوق المجرى الملاحي لقناة السويس، ويربط بين بورسعيد وبورفؤاد","يقع فوق نهر النيل بالقاهرة، ويربط بين الجيزة والقاهرة","يقع فوق بحيرة ناصر، ويربط بين أسوان والسودان","يقع فوق ترعة الإسماعيلية، ويربط بين الإسماعيلية والتل الكبير"],correct:0,explain:"يقع كوبري النصر العائم فوق المجرى الملاحي لقناة السويس، ويربط بين مدينتي بورسعيد وبورفؤاد."},
+{topic:"المشاريع القومية والجغرافيا",q:"أين تقع منطقة (تونا الجبل) الأثرية في مصر؟",options:["في مركز ملوي بمحافظة المنيا","في مركز كرداسة بمحافظة الجيزة","في محافظة سوهاج","في محافظة أسيوط"],correct:0,explain:"تقع منطقة تونا الجبل الأثرية في مركز ملوي بمحافظة المنيا."},
+{topic:"المشاريع القومية والجغرافيا",q:"ما هي أكبر محافظات مصر من حيث المساحة، وما هي أصغرها؟",options:["الأكبر محافظة الوادي الجديد، والأصغر محافظة دمياط","الأكبر محافظة أسوان، والأصغر محافظة بورسعيد","الأكبر محافظة البحر الأحمر، والأصغر محافظة القليوبية","الأكبر محافظة مطروح، والأصغر محافظة السويس"],correct:0,explain:"أكبر محافظات مصر من حيث المساحة هي محافظة الوادي الجديد، بينما أصغرها مساحة هي محافظة دمياط."},
+{topic:"المشاريع القومية والجغرافيا",q:"ما هي المحافظة الأكثر أمية في جمهورية مصر العربية بحسب الملف؟",options:["محافظة المنيا","محافظة سوهاج","محافظة الفيوم","محافظة أسيوط"],correct:0,explain:"محافظة المنيا هي المحافظة الأكثر أمية في جمهورية مصر العربية بحسب البيانات الواردة."},
+
+// ===== المتحف المصري الكبير والملكية الفكرية =====
+{topic:"المتحف المصري الكبير",q:"ما هو التمثال الأثري الضخم الذي يستقبل الزوار في بهو المتحف المصري الكبير؟",options:["تمثال الملك رمسيس الثاني","تمثال أبو الهول","تمثال توت عنخ آمون","تمثال الملكة نفرتيتي"],correct:0,explain:"تمثال الملك رمسيس الثاني هو التمثال الأثري الضخم الذي يستقبل الزوار في بهو المتحف المصري الكبير."},
+{topic:"المتحف المصري الكبير",q:"كم يبلغ عدد القاعات الرئيسية في المتحف المصري الكبير؟",options:["8 قاعات","10 قاعات","12 قاعة رئيسية","15 قاعة"],correct:2,explain:"يبلغ عدد القاعات الرئيسية في المتحف المصري الكبير 12 قاعة رئيسية."},
+{topic:"المتحف المصري الكبير",q:"كم تبلغ المساحة الإجمالية للمتحف المصري الكبير؟",options:["حوالي 200 ألف متر مربع","حوالي 500 ألف متر مربع (ما يعادل 117 فدانًا)","حوالي مليون متر مربع","حوالي 50 ألف متر مربع فقط"],correct:1,explain:"تبلغ المساحة الإجمالية للمتحف المصري الكبير حوالي 500 ألف متر مربع، ما يعادل تقريبًا 117 فدانًا."},
+{topic:"المتحف المصري الكبير",q:"ما هي الشهادة البيئية الدولية التي حصل عليها المتحف المصري الكبير كأول متحف أخضر؟",options:["شهادة الأيزو 14001","شهادة Advanced EDGE للتميز في توفير الطاقة والمباني الخضراء","شهادة LEED الذهبية","جائزة اليونسكو للتراث العالمي"],correct:1,explain:"حصل المتحف المصري الكبير على شهادة Advanced EDGE، تقديرًا لتميزه في توفير الطاقة والمباني الخضراء، ليكون بذلك أول متحف أخضر في المنطقة."},
+{topic:"الملكية الفكرية",q:"متى أُطلقت الاستراتيجية الوطنية للملكية الفكرية في مصر، ومن أطلقها، وكم مدتها؟",options:["أطلقها رئيس الوزراء مصطفى مدبولي عام 2022 ومدتها 5 سنوات (تنتهي عام 2027)","أطلقها وزير التجارة والصناعة عام 2019 ومدتها 3 سنوات","أطلقها رئيس الجمهورية عام 2020 ومدتها 10 سنوات","أطلقتها وزارة الثقافة عام 2021 ومدتها سنتان فقط"],correct:0,explain:"أطلق رئيس الوزراء الدكتور مصطفى مدبولي الاستراتيجية الوطنية للملكية الفكرية عام 2022، ومدتها 5 سنوات تنتهي عام 2027."},
+{topic:"الملكية الفكرية",q:"أين يقع المعهد القومي للملكية الفكرية بمصر؟",options:["في جامعة القاهرة","في جامعة حلوان","في جامعة عين شمس","في جامعة الإسكندرية"],correct:1,explain:"يقع المعهد القومي للملكية الفكرية بمصر في جامعة حلوان."},
+
+// ===== منظمات دولية ومعلومات عامة =====
+{topic:"منظمات دولية",q:"ما هي المنظمة الدولية التابعة للأمم المتحدة التي تهتم برفع الإنتاج الزراعي والغذائي ومكافحة الجوع؟",options:["منظمة الصحة العالمية (WHO)","منظمة الأغذية والزراعة (الفاو)","منظمة اليونسكو","منظمة العمل الدولية"],correct:1,explain:"منظمة الأغذية والزراعة (الفاو) هي المنظمة الدولية التابعة للأمم المتحدة التي تهتم برفع الإنتاج الزراعي والغذائي ومكافحة الجوع حول العالم."},
+{topic:"منظمات دولية",q:"ما هي منظمة (اليونيدو UNIDO)، وما هدفها الأساسي؟",options:["منظمة الأمم المتحدة للتنمية الصناعية، تهدف لدعم التنمية الصناعية المستدامة والحد من الفقر في الدول النامية","منظمة تعنى بحقوق الطفل فقط","منظمة تهتم بالتراث الثقافي العالمي فقط","منظمة تعنى بالصحة العالمية فقط"],correct:0,explain:"اليونيدو (UNIDO) هي منظمة الأمم المتحدة للتنمية الصناعية، وتهدف لدعم وتعزيز التنمية الصناعية المستدامة والحد من الفقر في الدول النامية."},
+{topic:"منظمات دولية",q:"ما هي اتفاقية (الكوميسا)، ومتى تأسست؟",options:["السوق المشتركة لشرق وجنوب أفريقيا لتشكيل منطقة تجارة حرة، تأسست عام 1994","اتفاقية تجارية بين الدول العربية فقط، تأسست عام 2000","منظمة عسكرية أفريقية، تأسست عام 1985","اتحاد جمركي أوروبي أفريقي، تأسست عام 1990"],correct:0,explain:"الكوميسا هي السوق المشتركة لشرق وجنوب أفريقيا، وتهدف لتشكيل منطقة تجارة حرة بين دول المنطقة، وتأسست عام 1994."},
+{topic:"منظمات دولية",q:"من هي أكبر دولة عربية من حيث المساحة، ومن هي الأكثر سكانًا؟",options:["الأكبر مساحة الجزائر، والأكثر سكانًا مصر","الأكبر مساحة السعودية، والأكثر سكانًا العراق","الأكبر مساحة السودان، والأكثر سكانًا السعودية","الأكبر مساحة ليبيا، والأكثر سكانًا الجزائر"],correct:0,explain:"الجزائر هي أكبر دولة عربية من حيث المساحة، بينما مصر هي الدولة العربية الأكثر عددًا في السكان."},
+{topic:"منظمات دولية",q:"متى يصادف اليوم العالمي لمكافحة الفساد؟",options:["9 ديسمبر من كل عام","5 يونيو من كل عام","10 أكتوبر من كل عام","1 مايو من كل عام"],correct:0,explain:"يصادف اليوم العالمي لمكافحة الفساد يوم 9 ديسمبر من كل عام، وهو يوم عالمي أقرته الأمم المتحدة."},
+{topic:"معلومات عامة",q:"من هو المفكر الاقتصادي الذي يُلقب بـ (أبو الاقتصاد المصري)؟",options:["طلعت باشا حرب","محمد طلعت حرب","أحمد لطفي السيد","إسماعيل صدقي"],correct:1,explain:"محمد طلعت حرب هو المفكر الاقتصادي الذي يُلقب بـ (أبو الاقتصاد المصري)، وهو مؤسس بنك مصر ورائد الصناعة الوطنية في مصر."},
+];
+
+
+// ================== QUIZ LOGIC ==================
+const TIME_PER_Q = 30;
+let current = 0, score = 0, timer = null, timeLeft = TIME_PER_Q, answered = false;
+const RADIUS = 18, CIRC = 2*Math.PI*RADIUS;
+
+function renderStart(){
+  document.getElementById('card').innerHTML = `
+    <div class="panel">
+      <div class="topic-tag">جميع التخصصات</div>
+      <h2>اختبار محاكاة إلكتروني</h2>
+      <p>50 سؤال في المعلومات العامة (العلوم، التاريخ، المبادرات الرئاسية، المشاريع القومية والجغرافيا، المتحف المصري الكبير، منظمات دولية) لمسابقة معلم مساعد لجميع التخصصات.<br>
+      لكل سؤال 30 ثانية، وبعد الإجابة يظهر التصحيح الفوري، ويمكنك الضغط على زر (عرض الشرح) لمعرفة تفصيل القاعدة.</p>
+      <div class="stats">
+        <div class="stat"><b>${QUESTIONS.length}</b><span>سؤال</span></div>
+        <div class="stat"><b>30s</b><span>لكل سؤال</span></div>
+        <div class="stat"><b>~${Math.round(QUESTIONS.length*30/60)}</b><span>دقيقة تقريبًا</span></div>
+      </div>
+      <button class="start-btn" onclick="startQuiz()">ابدأ الاختبار</button>
+      <div class="panel-credit">
+        إعداد: <b>مستر محمد سيد</b><br>
+        مقدم من صفحة <b>ببساطة</b>
+      </div>
+    </div>`;
+}
+
+function startQuiz(){ current = 0; score = 0; renderQuestion(); }
+
+function renderQuestion(){
+  answered = false;
+  timeLeft = TIME_PER_Q;
+  const item = QUESTIONS[current];
+  const card = document.getElementById('card');
+  card.innerHTML = `
+    <div class="topbar">
+      <div class="qcount">السؤال ${current+1} من ${QUESTIONS.length}</div>
+      <div class="timer-wrap">
+        <div class="timer-ring">
+          <svg><circle class="timer-bg" cx="22" cy="22" r="${RADIUS}"></circle>
+          <circle class="timer-fg" id="timerFg" cx="22" cy="22" r="${RADIUS}" stroke-dasharray="${CIRC}" stroke-dashoffset="0"></circle></svg>
+          <div class="timer-num" id="timerNum">30</div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+    <div class="qbody">
+      <span class="topic-tag">${item.topic}</span>
+      <div class="qtext">${item.q}</div>
+    </div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="explain-btn-row">
+      <button class="explain-btn" id="explainBtn" disabled onclick="toggleExplain()">📖 عرض الشرح</button>
+    </div>
+    <div class="explain-box" id="explainBox">
+      <div class="lbl">💡 الشرح</div>
+      <p id="explainText"></p>
+    </div>
+    <div class="footer-actions">
+      <span class="score-live">النتيجة الحالية: ${score} / ${current}</span>
+      <button class="btn btn-primary" id="nextBtn" disabled onclick="nextQuestion()">
+        ${current === QUESTIONS.length-1 ? 'إنهاء الاختبار' : 'السؤال التالي'}
+      </button>
+    </div>`;
+
+  document.getElementById('progFill').style.width = ((current)/QUESTIONS.length*100)+'%';
+
+  const wrap = document.getElementById('optionsWrap');
+  const letters = ['أ','ب','ج','د'];
+  item.options.forEach((opt, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'opt';
+    div.innerHTML = `<span class="bubble">${letters[idx]}</span><span>${opt}</span>`;
+    div.onclick = ()=>selectAnswer(idx);
+    wrap.appendChild(div);
+  });
+
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer);
+  updateTimerUI();
+  timer = setInterval(()=>{
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft <= 0){ clearInterval(timer); if(!answered) selectAnswer(-1); }
+  },1000);
+}
+
+function updateTimerUI(){
+  const fg = document.getElementById('timerFg');
+  const num = document.getElementById('timerNum');
+  if(!fg) return;
+  const pct = timeLeft/TIME_PER_Q;
+  fg.style.strokeDashoffset = CIRC*(1-pct);
+  num.textContent = timeLeft;
+  fg.style.stroke = timeLeft <= 10 ? 'var(--coral)' : 'var(--teal)';
+}
+
+function selectAnswer(idx){
+  if(answered) return;
+  answered = true;
+  clearInterval(timer);
+  const item = QUESTIONS[current];
+  const opts = document.querySelectorAll('.opt');
+  opts.forEach((el,i)=>{
+    el.classList.add('disabled');
+    if(i === item.correct) el.classList.add('correct');
+    else if(i === idx) el.classList.add('wrong');
+  });
+  if(idx === item.correct) score++;
+  document.querySelector('.score-live').textContent = `النتيجة الحالية: ${score} / ${current+1}`;
+
+  document.getElementById('explainText').textContent = item.explain;
+  document.getElementById('explainBtn').disabled = false;
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function toggleExplain(){
+  document.getElementById('explainBox').classList.toggle('show');
+}
+
+function nextQuestion(){
+  if(current === QUESTIONS.length-1){ renderResult(); }
+  else { current++; renderQuestion(); }
+}
+
+function renderResult(){
+  clearInterval(timer);
+  const pct = Math.round((score/QUESTIONS.length)*100);
+  let msg = "استمر في المذاكرة، عندك وقت تتحسن فيه.";
+  if(pct >= 85) msg = "مستوى ممتاز! استمر على نفس الأداء.";
+  else if(pct >= 65) msg = "مستوى جيد جدًا، راجع نقاط ضعفك وكمّل.";
+  else if(pct >= 45) msg = "مستوى متوسط، محتاج مراجعة مركزة لمحور المعلومات العامة.";
+
+  document.getElementById('card').innerHTML = `
+    <div class="panel">
+      <div class="topic-tag">النتيجة النهائية</div>
+      <h2>انتهى الاختبار</h2>
+      <p>${msg}</p>
+      <div class="stats">
+        <div class="stat"><b>${score}</b><span>إجابة صحيحة</span></div>
+        <div class="stat"><b>${QUESTIONS.length-score}</b><span>إجابة خطأ</span></div>
+        <div class="stat"><b>${pct}%</b><span>النسبة المئوية</span></div>
+      </div>
+      <button class="start-btn" onclick="renderStart()">إعادة الاختبار</button>
+      <div class="panel-credit">
+        إعداد: <b>مستر محمد سيد</b><br>
+        مقدم من صفحة <b>ببساطة</b>
+      </div>
+    </div>`;
+}
+
+renderStart();
+</script>
+</body>
+</html>
